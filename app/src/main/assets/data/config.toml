@@ -66,6 +66,9 @@ dict_cache_policy = "lock"
 # 二者段名/字段与本节一致，字段存在即覆盖、缺省即回落本节。
 [schema.codetable]
 top_code_commit = true
+# 空码顶功：整串没有候选、去掉最后一码仍有候选时，把那一段的高亮候选顶上屏，最后一码留下续打。
+# 不受满码长限制，适合码长不固定的顶功方案；还能续打成更长编码的简码不会被顶。
+top_on_empty = false
 clear_on_empty_max = false
 auto_commit_at_full = false
 # 自动上屏的最短码长（0 = 等于该方案全码长）。
@@ -1592,6 +1595,8 @@ index_labels = []
 pager_bar_display = ""
 page_number_display = ""
 pager_in_preedit = false         # 翻页栏并入编码所在行右对齐（竖排省一行；candidate_top 与 candidate_inline 都生效）
+# 点翻页箭头后，候选窗尺寸变化使按钮挪位时，鼠标跟着移到按钮的新位置。仅 Windows 生效。
+pager_follow_cursor = true
 # 双击候选窗空白处（编码栏 / 内边距）把候选窗画面截图到剪贴板；候选项上单击即选词，故只认空白处
 double_click_screenshot = false
 # 定位方式：follow_caret=跟随光标（默认） | fixed=固定屏幕位置（不再随光标移动，也不再上翻）
@@ -1712,6 +1717,11 @@ items = ["schema", "punct", "full_width", "s2t", "caps"]
 # 悬停提示总开关。关掉后鼠标停在候选上不再弹气泡，下面的段列表一律不生效；
 # 关掉后不再计算悬停内容，也不再为它预载反查编码、拆字等数据，省内存。
 enabled = true
+# 鼠标悬停时弹出提示。关闭后鼠标只高亮候选、不弹气泡，下面的 delay 也不再起作用，
+# 提示只能用 session_actions 里绑的 toggle_tip 键按出来（如 session_actions = { lctrl = "toggle_tip" }）。
+hover = true
+# 展开候选时，提示末尾附「按住 Ctrl 键固定此窗口」一行。用熟了可关。
+pin_hint = true
 delay = 200   # 悬停多久后显示（毫秒）
 # 单行最多显示多少字（emoji 组合序列算一个字），超出截断加 …（0 = 不限）。只影响显示，不影响复制 / 上屏取到的原文。
 max_chars = 200
