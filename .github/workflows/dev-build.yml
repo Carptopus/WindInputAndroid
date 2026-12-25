@@ -1,0 +1,47 @@
+name: Android candidate
+on:
+  push:
+    branches: [candidate]
+permissions:
+  contents: read
+env:
+  CORE_SHA: '946a0b14933765b0d861cd003820c6b3080aba64'
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: WindInputAndroid
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/WindInput
+          ref: ${{ env.CORE_SHA }}
+          path: WindInput
+          persist-credentials: false
+      - uses: ./WindInputAndroid/.github/actions/setup-env
+      - name: Build native library and check UniFFI bindings
+        working-directory: WindInputAndroid
+        run: |
+          test "$(git -C ../WindInput rev-parse HEAD)" = "$CORE_SHA"
+          scripts/build-rust.sh release
+          git diff --exit-code --stat -- app/src/main/java/uniffi/
+      - name: Test and build unsigned ARM64 APK
+        working-directory: WindInputAndroid
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon
+      - name: Stage unsigned APK for local signing
+        run: |
+          mkdir dist
+          cp WindInputAndroid/app/build/outputs/apk/release/*.apk dist/unsigned.apk
+          unzip -tq dist/unsigned.apk
+          digest=$(sha256sum dist/unsigned.apk | cut -d' ' -f1)
+          jq -n --arg commit "$GITHUB_SHA" --arg core "$CORE_SHA" --arg sha256 "$digest" \
+            '{commit:$commit,core:$core,sha256:$sha256,file:"unsigned.apk"}' > dist/manifest.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wind-android-arm64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
