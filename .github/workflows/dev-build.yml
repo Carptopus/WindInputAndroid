@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CORE_SHA: 'c38a9f29368743c084714a9ba5e3ba089c62b8c2'
+  CORE_SHA: 'a3540d0a3e8dc0e55cfd54c8e7b5cc11b6592121'
 jobs:
   android:
     runs-on: ubuntu-latest
