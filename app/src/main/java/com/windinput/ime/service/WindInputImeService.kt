@@ -33,6 +33,7 @@ import com.windinput.ime.core.SchemaEntry
 import com.windinput.ime.core.UiEvent
 import com.windinput.ime.core.UiTrace
 import com.windinput.ime.core.UserConfig
+import com.windinput.ime.core.settleRawInput
 import com.windinput.ime.core.suspendsLearning
 import com.windinput.ime.keyboard.BackspaceGesture
 import com.windinput.ime.keyboard.HardwareKeys
@@ -970,7 +971,7 @@ class WindInputImeService :
      */
     private fun settleBeforeSwitch() {
         if (!composing || directInput) return
-        if (t9Layout) session.reset() else session.keyPressed(KeyAction.Enter, false)
+        if (t9Layout) session.reset() else session.settleRawInput(manualIncognito || fieldSuspendsLearning)
     }
 
     /** 上次下发给核心的九宫格开关；只在变了时下发（下发会清掉正在组的编码） */
@@ -2426,7 +2427,7 @@ class WindInputImeService :
             if (loadedCandidates.isNotEmpty()) {
                 session.candidateSelected(0, autoSpace = false)
             } else {
-                session.keyPressed(KeyAction.Enter, false)
+                session.settleRawInput(manualIncognito || fieldSuspendsLearning)
             }
         }
         currentInputConnection?.commitText(text, 1)

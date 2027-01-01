@@ -2,6 +2,7 @@ package com.windinput.ime.core
 
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
+import com.windinput.ime.keyboard.KeyAction
 
 /**
  * 这个输入框里要不要暂停学习（无痕）。
@@ -24,5 +25,15 @@ fun suspendsLearning(inputType: Int, imeOptions: Int): Boolean {
         )
         InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
         else -> false
+    }
+}
+
+/** 切方案或直输符号时借用回车收尾，保留原来的上屏动作，不把半截编码当作用户确认。 */
+internal fun ImeSession.settleRawInput(learningAlreadySuspended: Boolean) {
+    if (!learningAlreadySuspended) setLearningSuspended(true)
+    try {
+        keyPressed(KeyAction.Enter, false)
+    } finally {
+        if (!learningAlreadySuspended) setLearningSuspended(false)
     }
 }

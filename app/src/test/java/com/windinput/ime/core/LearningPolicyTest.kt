@@ -2,6 +2,8 @@ package com.windinput.ime.core
 
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
+import com.windinput.ime.keyboard.KeyAction
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,6 +11,30 @@ import org.junit.Test
 class LearningPolicyTest {
 
     private val text = InputType.TYPE_CLASS_TEXT
+
+    @Test
+    fun syntheticEnterCommitsWithoutLearningOrLeavingIncognito() {
+        for (incognito in listOf(false, true)) {
+            val engine = FakeSession()
+            var paused = incognito
+            val session = object : ImeSession by engine {
+                override fun setLearningSuspended(on: Boolean) {
+                    paused = on
+                }
+            }
+            val commits = mutableListOf<UiEvent.Edits>()
+            engine.listener = { event ->
+                if (event is UiEvent.Edits) {
+                    assertTrue(paused)
+                    commits.add(event)
+                }
+            }
+            session.keyPressed(KeyAction.Text('x'), false)
+            session.settleRawInput(incognito)
+            assertEquals(listOf(UiEvent.Edits(listOf(EditOp.Commit("x")))), commits)
+            assertEquals(incognito, paused)
+        }
+    }
 
     @Test
     fun appRequestSuspendsEvenInPlainText() {
